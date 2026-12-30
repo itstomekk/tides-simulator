@@ -11,7 +11,7 @@ See what the ocean really does, step by step, on a globe computed from physics.
 
 <img src=".github/readme/hero.webp" width="900" alt="Two moving globes over one lunar day. Left, the textbook picture: two smooth high areas follow the Moon. Right, the simulation: waves turn around points in each ocean.">
 
-<sub>The same Moon, the same day. Left: the school picture. Right: the simulation. Orange is high water, blue is low.</sub>
+<sub>The same Moon, the same day. Left: the school picture. Right: the simulation. Orange is high water, blue is low, the white disc is where the Moon is overhead.</sub>
 
 </div>
 
