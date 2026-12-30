@@ -355,6 +355,23 @@ class Model:
         self.Z, self.u, self.v, self.parts = Z, u, v, parts
         return Z
 
+    def currents(self):
+        """Depth-mean current at cell centres, (east, north), complex amplitudes in m/s.
+        Taken from the flow of water through opposite faces divided by the depth of the cell."""
+        g = self.grid
+        ny, nx = g.shape
+        qu, qv = np.zeros(g.shape, complex), np.zeros((ny + 1, nx), complex)
+        qu[self.ju, self.iu] = self.hu * self.u
+        qv[self.jv + 1, self.iv] = self.hv * self.v
+        H = np.maximum(g.depth * g.wet, 1)
+        x, y = 0.5 * (qu + np.roll(qu, 1, 1)) / H, 0.5 * (qv[1:] + qv[:-1]) / H
+        h = 0.01  # direction of the grid's x axis in (east, north), from a small step along it
+        a, b = (rot_to_geo(g.lat[:, None], g.lon[None, :] + s, *g.pole) for s in (-h, h))
+        ex, ey = ((b[1] - a[1] + 180) % 360 - 180) * np.cos(np.radians(g.glat)), b[0] - a[0]
+        n = np.hypot(ex, ey)
+        ex, ey = ex / n, ey / n
+        return np.where(g.ocean, ex * x - ey * y, 0), np.where(g.ocean, ey * x + ex * y, 0)
+
     def energy(self):
         """Time-mean budget in terawatts: work done by the Moon's pull against the two sinks."""
         Du = 0.5 * RHO_W * self.mu * abs(self.u) ** 2

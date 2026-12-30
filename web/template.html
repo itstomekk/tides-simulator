@@ -4,22 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tides Simulator: ocean tides on a real Earth</title>
-<meta name="description" content="Ocean tides computed from physics for any date, next to a satellite tide map and the textbook two-bulge picture. Four globes, eight tides, real Moon and Sun.">
+<meta name="description" content="A guided tour of what tides really are: why the textbook picture of two bulges is not what the ocean does, spring tides, tidal currents. On a globe computed from physics, for any date.">
 <link rel="canonical" href="https://itstomekk.github.io/tides-simulator/">
 <meta property="og:title" content="Tides Simulator"><meta property="og:type" content="website">
-<meta property="og:description" content="Ocean tides computed from physics for any date, next to a satellite tide map.">
-<meta property="og:url" content="https://itstomekk.github.io/tides-simulator/"><meta property="og:image" content="https://itstomekk.github.io/tides-simulator/preview.jpg">
+<meta property="og:description" content="A guided tour of what tides really are, on a globe computed from physics.">
+<meta property="og:url" content="https://itstomekk.github.io/tides-simulator/"><meta property="og:image" content="https://itstomekk.github.io/tides-simulator/preview.jpg?v=20261229">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231f6f78'/%3E%3Cpath d='M3 18q6.500-7 13 0t13 0' fill='none' stroke='%23f5f3ed' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 :root{--ink:#26231f;--mute:#625d52;--paper:#f5f3ed;--card:#fbfaf6;--line:#d9d4c6;--tide:#1f6f78}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
-main{max-width:1500px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:1.7rem;line-height:1.2;margin:0 auto 4px}h2{font-size:1.05rem;margin:0}p{margin:6px 0}a{color:var(--tide)}
-h1,.sub,.big,.card,.bar,.foot{max-width:1100px;margin-left:auto;margin-right:auto}
+main{max-width:1500px;margin:0 auto;padding:16px 16px 48px}[hidden]{display:none!important}body.tour .free,body.tour .tools,body.explore .text,body.explore .nav{display:none}
+header,body.tour .lab,.card,.tools,.foot{max-width:1180px;margin-left:auto;margin-right:auto}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 20px}
+h1{font-size:1.6rem;line-height:1.2;margin:0}h2{font-size:1.05rem;margin:0}header p{margin:2px 0}p{margin:6px 0}a{color:var(--tide)}
 .sub,.note,.foot{color:var(--mute)}.note,.foot{font-size:.88rem}.mid{text-align:center}
-.big{font-size:1.08rem;margin-top:14px;margin-bottom:14px}
+body.tour .lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-areas:"text gl" "nav gl" "spot gl";grid-template-rows:auto auto 1fr;gap:12px 32px;margin-top:14px}
+.text{grid-area:text}.nav{grid-area:nav}.gl{grid-area:gl;min-width:0}#spot{grid-area:spot;align-self:start;width:100%}body.tour #spot{margin-top:0}
+.text h2{font-size:1.65rem;line-height:1.2;outline:0}#stBody{font-size:1.12rem}#stLook{border-left:4px solid var(--tide);padding-left:12px;font-weight:700}
+.nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}.nav select{width:100%;text-overflow:ellipsis}.track{grid-column:1/-1;height:4px;background:var(--line);border-radius:2px}#bar{height:4px;background:var(--tide);border-radius:2px;width:0}
+#next{background:var(--tide);border-color:var(--tide);color:#fff;min-width:96px}#flow:empty,#fact:empty{display:none}.zoom{white-space:nowrap;font-size:.88rem;color:var(--mute)}.zoom button{min-width:44px;padding:8px}
 .row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px;margin-bottom:8px}
 button,input,select{font:inherit;color:var(--ink)}
 button,select,input[type=date]{background:#fff;border:1px solid #bdb7a6;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;max-width:100%}
@@ -28,80 +32,95 @@ button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--in
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--tide);outline-offset:2px}
 input[type=range]{flex:1 1 160px;min-width:0;min-height:44px;accent-color:var(--tide)}
-.globes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin:10px 0 8px}
-@media(max-width:1100px){.globes{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px;margin:10px auto 8px}}
+.globes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;margin:6px 0 8px}
+.globes.n1{grid-template-columns:minmax(0,560px);justify-content:center}.globes.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:1100px){.globes.n4{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px;margin:10px auto 8px}}
 figure{margin:0;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
 figcaption{text-align:center;line-height:1.3;margin-bottom:6px}figcaption span{display:block;font-size:.85rem;color:var(--mute)}
 .stage{position:relative;width:100%;aspect-ratio:1}
-.stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.stage canvas{width:100%;height:100%;display:block;border-radius:50%;touch-action:none;cursor:grab}
 .pin,.bod{position:absolute;pointer-events:none;transform:translate(-50%,-50%);display:none;border-radius:50%}
 .bod{width:18px;height:18px;border:2px solid var(--ink);box-shadow:0 0 0 3px rgba(255,255,255,.55)}.moon{background:#fbfaf4}.sun{background:#f3c64b}
 .pin{width:14px;height:14px;border:3px solid #c4261d;box-shadow:0 0 0 2px #fff}
 .time{max-width:860px;margin-left:auto;margin-right:auto}
 .when{text-align:center;margin:6px 0 0;font-variant-numeric:tabular-nums}
 .scale{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--mute);justify-content:center;margin:4px auto 0}
-.ramp{height:12px;width:200px;border:1px solid var(--line)}
+.scale span{white-space:nowrap}.ramp{flex:0 1 200px;height:12px;border:1px solid var(--line)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:16px}
 .tbl{overflow-x:auto}table{border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums}
 td,th{text-align:right;padding:4px 14px 4px 0;font-weight:400;white-space:nowrap}th:first-child,td:first-child{text-align:left}
 thead th{color:var(--mute);border-bottom:1px solid var(--line);vertical-align:bottom}
-.point{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:center}
-#chart{width:100%;height:180px;display:block}#chart text{font:12px Georgia,serif;fill:var(--mute)}
+#chart{width:100%;height:200px;display:block}#chart text{font:12px Georgia,serif;fill:var(--mute)}#chart .halo{paint-order:stroke;stroke:var(--card);stroke-width:4px;fill:var(--ink)}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
-@media(max-width:680px){main{padding:12px 12px 40px}h1{font-size:1.35rem}.sub{font-size:.88rem;line-height:1.35}.row{gap:6px;margin-top:6px;margin-bottom:6px}.bar button{padding:8px 9px;font-size:.88rem}.bar select{flex:1 1 100%}
-.globes{gap:6px 10px}figcaption span{font-size:.75rem}.point{grid-template-columns:minmax(0,1fr)}table{font-size:.82rem}td,th{padding-right:6px}thead th{white-space:normal}}
+@media(max-width:820px){main{padding:10px 12px 40px}h1{font-size:1.25rem}header .sub{display:none}.mode button{padding:6px 10px;font-size:.9rem}
+body.tour main{padding-bottom:96px}body.tour .lab{grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "gl" "spot";grid-template-rows:none;gap:8px;margin-top:6px}
+body.tour.curve .lab{grid-template-areas:"text" "spot" "gl"}
+body.tour .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:0 12px 8px}.track{margin:0 -12px}
+.text h2{font-size:1.3rem}#stBody{font-size:1rem;line-height:1.42}.globes.n1{grid-template-columns:minmax(0,320px)}.globes{gap:6px 10px}figcaption span{font-size:.78rem}#utc{display:block}.scale{font-size:.8rem}
+.tools button{padding:8px 9px;font-size:.88rem}.tools select{flex:1 1 100%}.row{gap:6px;margin-top:6px;margin-bottom:6px}table{font-size:.82rem}td,th{padding-right:6px}thead th,td:first-child{white-space:normal}}
 </style>
 </head>
 <body>
 <main>
-<h1>Tides Simulator</h1>
-<p class="sub">Ocean tides for any date, computed from the pull of the Moon and Sun, the Earth's spin and the real sea bed.</p>
-<div class="row bar"><select id="tide" aria-label="Which tide"><option value="-1">All eight tides, real date</option><optgroup label="Twice a day" id="half"></optgroup><optgroup label="Once a day" id="daily"></optgroup></select>
-  <button data-v="0" aria-pressed="true">Moving tide</button><button data-v="1" id="vRange" aria-pressed="false">Range that day</button><button data-v="2" id="vLag" aria-pressed="false" disabled>Lag</button></div>
-<p class="note bar" id="tideNote"></p>
+<header><div><h1>Tides Simulator</h1>
+<p class="sub">What tides really are, step by step, on a globe computed from physics.</p></div>
+<div class="row mode"><button id="toTour" aria-pressed="true">Guided tour</button><button id="toFree" aria-pressed="false">Explore freely</button></div></header>
 <p id="status" class="mid" role="status">Loading the globes&hellip;</p>
-<section class="globes" aria-label="Four globes, turned together">
-  <figure><figcaption><b>Simulation</b><span id="cap0"></span></figcaption>
-    <div class="stage"><canvas id="g0" data-globe="0" tabindex="0" role="img" aria-label="Simulation globe. Drag or use arrow keys to turn all globes, plus and minus to zoom; tap the sea to pick a place."></canvas>
+<div class="lab">
+<section class="text" aria-label="Guided tour">
+  <h2 id="stTitle" tabindex="-1"></h2><p id="stBody"></p><p id="stLook"></p><button id="act" hidden></button>
+</section>
+<nav class="nav" aria-label="Tour steps"><div class="track"><div id="bar"></div></div><button id="back">Back</button><select id="jump" aria-label="Go to a step"></select><button id="next">Next</button></nav>
+<section class="tools"><div class="row"><select id="tide" aria-label="Which tide"><option value="-1">All eight tides together</option><optgroup label="Twice a day" id="half"></optgroup><optgroup label="Once a day" id="daily"></optgroup></select>
+  <button data-v="0" aria-pressed="true">Moving tide</button><button data-v="1" aria-pressed="false">Range, low to high</button><button data-v="3" aria-pressed="false">Currents</button><button data-v="2" id="vLag" aria-pressed="false" hidden>Lag</button></div>
+<p class="note" id="tideNote"></p></section>
+<div class="gl">
+<section class="globes" id="globes" aria-label="Globes, turned together">
+  <figure><figcaption><b>Simulation</b><span>computed from physics</span></figcaption>
+    <div class="stage"><canvas id="g0" data-globe="0" tabindex="0" role="img" aria-label="Simulation globe. Drag or use arrow keys to turn, plus and minus to zoom; tap the sea to pick a place."></canvas>
     <span class="bod moon"></span><span class="bod sun"></span><span class="pin"></span></div></figure>
-  <figure><figcaption><b>EOT20 map</b><span id="cap1"></span></figcaption>
-    <div class="stage"><canvas id="g1" data-globe="1" tabindex="0" role="img" aria-label="EOT20 map globe. Drag or use arrow keys to turn all globes, plus and minus to zoom; tap the sea to pick a place."></canvas>
+  <figure><figcaption><b>Satellite map</b><span>EOT20, from years of measurements</span></figcaption>
+    <div class="stage"><canvas id="g1" data-globe="1" tabindex="0" role="img" aria-label="Satellite map globe. Drag or use arrow keys to turn, plus and minus to zoom; tap the sea to pick a place."></canvas>
     <span class="bod moon"></span><span class="bod sun"></span><span class="pin"></span></div></figure>
-  <figure><figcaption><b>Error</b><span id="cap3"></span></figcaption>
-    <div class="stage"><canvas id="g3" data-globe="3" tabindex="0" role="img" aria-label="Error globe. Drag or use arrow keys to turn all globes, plus and minus to zoom; tap the sea to pick a place."></canvas>
+  <figure><figcaption><b>Difference</b><span>simulation minus satellite map</span></figcaption>
+    <div class="stage"><canvas id="g3" data-globe="3" tabindex="0" role="img" aria-label="Difference globe. Drag or use arrow keys to turn, plus and minus to zoom; tap the sea to pick a place."></canvas>
     <span class="bod moon"></span><span class="bod sun"></span><span class="pin"></span></div></figure>
-  <figure><figcaption><b>Textbook bulge</b><span id="cap2"></span></figcaption>
-    <div class="stage"><canvas id="g2" data-globe="2" tabindex="0" role="img" aria-label="Textbook bulge globe. Drag or use arrow keys to turn all globes, plus and minus to zoom; tap the sea to pick a place."></canvas>
+  <figure><figcaption><b>Textbook picture</b><span>land drawn only for orientation</span></figcaption>
+    <div class="stage"><canvas id="g2" data-globe="2" tabindex="0" role="img" aria-label="Textbook picture globe. Drag or use arrow keys to turn, plus and minus to zoom; tap the sea to pick a place."></canvas>
     <span class="bod moon"></span><span class="bod sun"></span><span class="pin"></span></div></figure>
 </section>
-<p class="when"><b id="clock"></b> <span class="note" id="utc"></span></p>
-<div class="row time"><button id="play" aria-pressed="false">Play</button><input id="time" type="range" min="0" max="720" step="1" value="0" aria-label="Time within the shown days"></div>
-<div class="row time" style="justify-content:center"><input id="date" type="date" min="1900-01-01" max="2100-12-31" aria-label="Start date"><button id="nowBtn">Now</button><button data-days="3" aria-pressed="true">3 days</button><button data-days="30" aria-pressed="false">30 days</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zin" aria-label="Zoom in">+</button></div>
 <div class="scale"><span id="lo"></span><span class="ramp" id="ramp"></span><span id="hi"></span></div>
 <p class="note mid" id="scaleNote"></p>
-<p class="big" id="headline"></p>
-
-<section class="card">
-  <div class="row" style="margin-top:0"><h2>One place</h2><span class="note">Tap the sea on any globe, or pick:</span><span id="places" class="row" style="margin:0"></span></div>
-  <div class="point"><div><p id="where"></p><div class="tbl"><table><thead id="ptHead"></thead><tbody id="ptBody"></tbody></table></div></div>
-  <svg id="chart" role="img" aria-label="Tide over time at the chosen place"></svg></div>
-  <p id="ptErr" class="note"></p>
+<div class="row time"><button id="play" aria-pressed="false">Play</button><input id="time" type="range" min="0" max="720" step="1" value="0" aria-label="Time within the shown days"><span class="zoom">Zoom <button id="zout" aria-label="Zoom out">&minus;</button> <button id="zin" aria-label="Zoom in">+</button></span></div>
+<p class="when"><b id="clock"></b> <span class="note" id="utc"></span></p>
+<div class="row time free" style="justify-content:center"><label>Date <input id="date" type="date" min="1900-01-01" max="2100-12-31"></label><button id="nowBtn">Now</button><button data-days="3" aria-pressed="true">Show 3 days</button><button data-days="30" aria-pressed="false">Show 30 days</button></div>
+</div>
+<section class="card" id="spot">
+  <div class="row free" style="margin-top:0"><h2>One place</h2><span class="note">Tap the sea on any globe, or pick:</span><span id="places" class="row" style="margin:0"></span></div>
+  <p id="where"></p><p id="flow"></p>
+  <svg id="chart" role="img" aria-label="Tide over time at the chosen place"></svg>
+  <p id="fact"></p>
+  <div class="tbl free"><table><thead id="ptHead"></thead><tbody id="ptBody"></tbody></table></div>
+  <p id="ptErr" class="note free"></p>
   <p class="note"><b>Not for navigation or safety.</b> For real trips use the official tide tables of your country.</p>
 </section>
+</div>
 
-<section class="card">
+<section class="card free">
   <h2>How good is it?</h2>
-  <div class="tbl"><table><thead><tr><th></th><th>typical error, deep ocean</th><th>typical error, whole ocean</th><th>tide explained, deep</th></tr></thead><tbody id="scores"></tbody></table></div>
-  <p class="note">Difference from EOT20 over full tidal cycles (root mean square, weighted by area). Deep means deeper than 1000 m and within 66&deg; of the equator. The simulation is not tuned to EOT20: friction settings are the published ones.</p>
-  <details><summary>Check against harbours, hour by hour</summary><div class="tbl"><table><thead><tr><th>harbour</th><th>size of the tide</th><th>simulation off by</th><th>EOT20 off by</th></tr></thead><tbody id="gauges"></tbody></table></div><p class="note" id="gaugeNote"></p></details>
+  <p id="headline"></p>
+  <div class="tbl"><table><thead><tr><th></th><th>typical error, deep ocean</th><th>typical error, whole ocean</th><th>agreement with the satellite map, deep</th></tr></thead><tbody id="scores"></tbody></table></div>
+  <p class="note">Difference in height from the satellite map (EOT20) over full tidal cycles, root mean square, weighted by area. Agreement: 100% means no difference, 0% means no better than assuming no tide. Deep means deeper than 1000 m and within 66&deg; of the equator. The simulation is not tuned to EOT20: friction settings are the published ones.</p>
+  <details><summary>Check of the heights in 12 harbours</summary><div class="tbl"><table><thead><tr><th>harbour</th><th>size of the tide</th><th>simulation off by</th><th>satellite map off by</th></tr></thead><tbody id="gauges"></tbody></table></div><p class="note" id="gaugeNote"></p></details>
+  <details><summary>Check of the currents against buoys</summary><div class="tbl"><table><thead><tr><th>buoy</th><th>measured</th><th>simulation</th><th>direction off by</th></tr></thead><tbody id="buoys"></tbody></table></div><p class="note" id="buoyNote"></p></details>
   <details><summary>Where does each globe come from?</summary>
-  <p class="note"><b>Simulation:</b> computed for this project from physics. Inputs: the shape of the sea bed, the pull of the Moon and Sun, the Earth's spin, and published values for friction, air pressure and how the solid Earth yields. No tide measurements go in. <b>EOT20 map:</b> made by TU Munich from years of satellite height measurements. <b>Error:</b> simulation minus EOT20. <b>Textbook bulge:</b> a one-line formula for an Earth covered by water that reacts at once.</p></details>
+  <p class="note"><b>Simulation:</b> computed for this project from physics. Inputs: the shape of the sea bed, the pull of the Moon and Sun, the Earth's spin, and published values for friction, air pressure and how the solid Earth yields. No tide measurements go in. <b>Satellite map:</b> EOT20, made by TU Munich from years of satellite height measurements. It has no currents. <b>Difference:</b> simulation minus satellite map. <b>Textbook picture:</b> a one-line formula for an Earth covered by water that reacts at once.</p></details>
   <details><summary>Why does the tide change so suddenly near some coasts?</summary>
-  <p class="note">Shallow water slows the tide wave: about 710 km/h in water 4000 m deep, 80 km/h in water 50 m deep. The slower wave gets shorter and taller, and it bounces back from the coast. So high and low water can sit close together on a wide shelf, as off Patagonia. Land also separates oceans: at Panama the tide is metres high on the Pacific side and a few centimetres on the Caribbean side.</p></details>
+  <p class="note">Shallow water slows the tide wave: about 710 km/h in water 4000 m deep, 80 km/h in water 50 m deep. The slower wave gets shorter, so high and low water can sit close together on a wide shelf, as off Patagonia. It often grows as well, but how much depends on the shape of the coast, on waves thrown back from it and on friction. Land also separates oceans, so the two coasts of Panama have quite different tides.</p></details>
   <details><summary>Are seasons included?</summary>
   <p class="note">The part from the sky, yes: the Sun and Moon move north and south, and that changes the daily tides through the year. The part from the weather, no: warm water and seasonal winds also raise and lower the sea by some centimetres over the year. Nor does the Sun's changing distance count here; its effect is small.</p></details>
   <details><summary>What is in the model, and what is not</summary><p class="note" id="physics"></p>
-  <p class="note">Not included: dozens of smaller tides, ocean currents such as the Gulf Stream, weather, water under Antarctic ice shelves. One cell is about 55 km wide, so bays, straits and river mouths are blurred and coasts are less accurate than open ocean.</p></details>
+  <p class="note">Not included: dozens of smaller tides, lasting ocean currents such as the Gulf Stream, weather, water under Antarctic ice shelves. One cell is about 55 km wide, so bays, straits and river mouths are blurred and coasts are less accurate than open ocean. Currents are the mean from surface to bottom, and the fast ones in narrow straits are missing or too weak.</p></details>
 </section>
 <p class="foot">Data: EOT20 by Hart-Davis et al. 2021 (<a href="https://doi.org/10.17882/79489">doi 10.17882/79489</a>, CC BY 4.0, averaged here to half a degree); sea bed ETOPO 2022, NOAA. Code and method: <a href="https://github.com/itstomekk/tides-simulator">github.com/itstomekk/tides-simulator</a>. This page sends no requests and works offline once saved.</p>
 </main>

@@ -37,8 +37,10 @@ for m in models:
     print(f"{m.tide}: deep {s['deep']['rms_cm']:5.2f} of {s['deep']['signal_cm']:5.2f} cm, explained {s['deep']['explained_pct']:5.1f} % | "
           f"all {s['all']['rms_cm']:5.2f} cm, {s['all']['explained_pct']:5.1f} % | textbook {b['deep']['rms_cm']:.2f} | "
           + ", ".join(f"{q} {v:.3f}" for q, v in e.items()), flush=True)
+    east, north = m.currents()
     if a.save:
         np.savez_compressed(os.path.join(T.ROOT, "data", f"{m.tide.lower()}_{a.res:g}deg.npz"), Z=m.Z, ref=ref, eq=m.eq,
+                            east=east.astype("c8"), north=north.astype("c8"),
                             ocean=g.ocean, wet=g.wet, depth=g.depth, glat=g.glat, glon=g.glon)
 both = {k: dict(rms_cm=v[0] ** .5, signal_cm=v[1] ** .5, textbook_cm=v[2] ** .5, explained_pct=100 * (1 - v[0] / v[1])) for k, v in tot.items()}
 print("together:", {k: {q: round(x, 2) for q, x in v.items()} for k, v in both.items()}, f"| {its} iterations, last change {max(steps):.1e}, {time.time() - t0:.0f} s")

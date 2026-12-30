@@ -36,6 +36,14 @@ for res in (4, 2):
     c = 6 * T.GRAV * 4000 / T.A_EARTH ** 2
     check(f"non-rotating aquaplanet vs exact, {res} deg", rel(g, Z, m.eq * c / (c - T.W_M2 ** 2)), 0.03 / (4 / res) ** 1.5)
 
+    e, n = m.currents()  # exact: i w u = -g grad(Z - Z_eq)
+    k = T.GRAV * T.W_M2 ** 2 / (c - T.W_M2 ** 2) / T.A_EARTH / T.W_M2
+    la = np.radians(g.glat)
+    exact = -2 * k * m.eq / np.cos(la), -2j * k * np.tan(la) * m.eq
+    w = g.area[:, None]
+    err = np.sqrt((w * (abs(e - exact[0]) ** 2 + abs(n - exact[1]) ** 2)).sum() / (w * (abs(exact[0]) ** 2 + abs(exact[1]) ** 2)).sum())
+    check(f"currents, east and north, vs exact, {res} deg", err, 0.08 / (4 / res) ** 1.5)
+
 # 2. Self-attraction: a pure degree-2 pattern must come back multiplied by its own coefficient
 sal = T.SAL(g)
 check("self-attraction of a degree-2 field", rel(g, sal(m.eq), sal.coef[2] * m.eq), 2e-3)
